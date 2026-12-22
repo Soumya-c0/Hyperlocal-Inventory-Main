@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres-db:
     image: pgrouting/pgrouting:16-3.5-3.8
@@ -12,6 +10,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hyperlocal_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - hyperlocal_network
 
@@ -31,19 +34,28 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - postgres-db
-      - redis-stream
+      postgres-db:
+        condition: service_healthy
+      redis-stream:
+        condition: service_started
     networks:
       - hyperlocal_network
 
-  # NEW: Java Spring Boot Core Backend
   core-service:
     build: ./backend-core
     container_name: hyperlocal_core_api
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://hyperlocal_postgres:5432/hyperlocal_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgrespassword
+      ML_SERVICE_URL: http://hyperlocal_ml_api:8000
     ports:
       - "8080:8080"
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
     networks:
       - hyperlocal_network
 

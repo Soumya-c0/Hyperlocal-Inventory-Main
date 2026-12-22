@@ -2,6 +2,7 @@ package com.example.demo.controllers;
 
 import com.example.demo.services.EmissionsLedgerService;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.Map;
 
 @RestController
@@ -16,15 +17,17 @@ public class EmissionsLedgerController {
     }
 
     @PostMapping("/record-delivery")
-    public Map<String, Double> recordDelivery(@RequestBody Map<String, Double> payload) {
-        double savedG = payload.getOrDefault("emissionsSavedG", 0.0);
-        ledgerService.recordSavedEmissions(savedG);
-        return Map.of("totalEmissionsSavedG", ledgerService.getTotalEmissionsSaved());
+    public Map<String, Object> recordDelivery(@RequestBody Map<String, Object> payload) {
+        Long orderId = payload.get("orderId") instanceof Number n ? n.longValue() : null;
+        Double orig = payload.get("originalCo2G") instanceof Number n ? n.doubleValue() : null;
+        Double opt = payload.get("optimizedCo2G") instanceof Number n ? n.doubleValue() : null;
+        Double savedG = payload.get("emissionsSavedG") instanceof Number n ? n.doubleValue() : null;
+        return ledgerService.recordDelivery(orderId, orig, opt, savedG);
     }
 
     @GetMapping("/total-saved")
-    public Map<String, Double> getTotalSaved() {
-        return Map.of("totalEmissionsSavedG", ledgerService.getTotalEmissionsSaved());
+    public Map<String, Double> getTotalSaved(@RequestParam(required = false) Long warehouseId) {
+        return Map.of("totalEmissionsSavedG", ledgerService.getTotalEmissionsSaved(warehouseId));
     }
 
     @PostMapping("/reset")
