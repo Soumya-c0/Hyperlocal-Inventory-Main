@@ -1,21 +1,33 @@
 "use client";
 
-import { useDashboardStore } from '../store/dashboardStore';
+import { useDashboardStore } from "../store/dashboardStore";
 
-export default function CarbonMetrics() {
-    // Subscribing to the Zustand store
-    const carbonSavedTotal = useDashboardStore((state) => state.carbonSavedTotal);
+interface CarbonMetricsProps {
+  value?: number;
+  title?: string;
+  subtitle?: string;
+}
 
-    return (
-        <div>
-            <h2 className="text-lg font-semibold text-gray-700">Emissions Saved</h2>
-            <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-4xl font-extrabold text-green-600">
-                    {carbonSavedTotal.toFixed(2)}
-                </span>
-                <span className="text-gray-500 font-medium">grams CO2e</span>
-            </div>
-            <p className="text-xs text-gray-400 mt-2">Calculated via ML route optimization</p>
-        </div>
-    );
+export default function CarbonMetrics({
+  value,
+  title = "Emissions Saved",
+  subtitle = "Calculated via ML route optimization",
+}: CarbonMetricsProps) {
+  const storeTotal = useDashboardStore((state) => state.carbonSavedTotal);
+  const displayValue = value !== undefined ? value : storeTotal;
+
+  return (
+    <div>
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        {title}
+      </h2>
+      <div className="mt-2 flex items-baseline gap-2">
+        <span className="text-3xl font-extrabold text-emerald-600 tabular-nums">
+          {displayValue.toFixed(2)}
+        </span>
+        <span className="text-sm font-medium text-slate-500">grams CO2e</span>
+      </div>
+      <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
+    </div>
+  );
 }
